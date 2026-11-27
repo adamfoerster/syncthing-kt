@@ -72,6 +72,14 @@ enquanto o usuário decide, a gravação é recusada.
 
 Sem ancestral comum (o Syncthing não guarda um), todo o merge é de duas vias.
 
+## Detalhes e erros de uma pasta
+
+Tocar em um cartão da aba **Pastas** abre o diálogo da pasta (`FolderDetailDialog`, em `feature:folders`): situação, tamanho,
+progresso, local no aparelho e com quais aparelhos ela é compartilhada. Se a pasta está com **erro**, o diálogo mostra o
+motivo: o erro da própria pasta (`error` de `/rest/db/status`, por exemplo um caminho inexistente) e, arquivo por arquivo, o
+texto de erro do núcleo (`GET /rest/folder/errors`, via `SyncthingRepository.folderErrors`, até 100 entradas). O botão
+**Verificar de novo** lê os erros de novo. O mapa de quem compartilha o quê e a lista de conflitos abrem por botões do diálogo.
+
 ## Arquivos ignorados
 
 Cada cartão da aba **Pastas** tem o botão **Arquivos ignorados**, que abre o editor das regras do `.stignore`

@@ -85,4 +85,16 @@
     <string name="ignore_help_comment">Ένα σχόλιο· το Syncthing το προσπερνά.</string>
     <string name="ignore_save">Αποθήκευση κανόνων</string>
     <string name="ignore_unsaved">Έχετε αλλαγές που δεν έχουν αποθηκευτεί ακόμη.</string>
+    <string name="folder_detail_close">Κλείσιμο</string>
+    <string name="folder_detail_refresh">Έλεγχος ξανά</string>
+    <string name="folder_detail_conflicts">Επίλυση συγκρούσεων</string>
+    <string name="folder_detail_sharing">Δείτε ποιος μοιράζεται τι</string>
+    <string name="folder_detail_path_label">Τοποθεσία</string>
+    <string name="folder_detail_devices_label">Κοινή χρήση με</string>
+    <string name="folder_detail_error_title">Σφάλμα φακέλου</string>
+    <string name="folder_detail_errors_title">Τι πήγε στραβά</string>
+    <string name="folder_detail_errors_loading">Ανάγνωση των λεπτομερειών του σφάλματος…</string>
+    <string name="folder_detail_errors_none">Ο πυρήνας ανέφερε σφάλμα αλλά χωρίς λεπτομέρειες. Δοκιμάστε ξανά σε λίγο.</string>
+    <string name="folder_detail_errors_hint">Τα αρχεία αυτά ξαναδοκιμάζονται αυτόματα. Διορθώστε την αιτία (για παράδειγμα το όνομα ή τα δικαιώματα του αρχείου) και θα συγχρονιστούν στην επόμενη προσπάθεια.</string>
+    <string name="folder_detail_errors_limit">Εμφανίζονται μόνο τα πρώτα %1$d σφάλματα.</string>
 </resources>

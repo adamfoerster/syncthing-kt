@@ -123,7 +123,7 @@ private class DemoRepository(documentsPath: String) : SyncthingRepository {
                 folder("fotos", "Camera Photos", "/storage/emulated/0/DCIM", listOf(DemoData.laptop, DemoData.office), 4_500_000_000, 0),
                 folder("docs", "Documents", documentsPath, listOf(DemoData.laptop, DemoData.office, DemoData.tablet), 327_000_000, 0),
                 folder("whats", "WhatsApp Backup", "/storage/emulated/0/WhatsApp", listOf(DemoData.laptop), 1_180_000_000, 430_000_000),
-                folder("musica", "Music", "/storage/emulated/0/Music", listOf(DemoData.tablet), 20_000_000_000, 0),
+                folder("musica", "Music", "/storage/emulated/0/Music", listOf(DemoData.tablet), 20_000_000_000, 12_700, FolderState.ERROR),
             ),
             pendingDevices = emptyList(),
             pendingFolders = emptyList(),
@@ -132,9 +132,9 @@ private class DemoRepository(documentsPath: String) : SyncthingRepository {
         ),
     )
 
-    private fun folder(id: String, label: String, path: String, devices: List<DeviceId>, global: Long, need: Long) = Folder(
+    private fun folder(id: String, label: String, path: String, devices: List<DeviceId>, global: Long, need: Long, state: FolderState? = null) = Folder(
         id = id, label = label, path = path, type = FolderType.SEND_RECEIVE, paused = false, deviceIds = devices,
-        status = FolderStatus(if (need > 0) FolderState.SYNCING else FolderState.IDLE, global, global - need, need, if (need > 0) 12 else 0, 1, null),
+        status = FolderStatus(state ?: if (need > 0) FolderState.SYNCING else FolderState.IDLE, global, global - need, need, if (need > 0) 12 else 0, 1, null),
     )
 
     private val ok: EmptyResult<DataError.Remote> = Result.Success(Unit)
@@ -203,6 +203,18 @@ private class DemoRepository(documentsPath: String) : SyncthingRepository {
         return ok
     }
     override suspend fun scan(folderId: String, subPath: String?) = ok
+    /** The demo "Music" folder shows what a failed sync looks like. */
+    override suspend fun folderErrors(folderId: String): Result<List<com.adamfoerster.meshsync.core.domain.model.FolderError>, DataError.Remote> =
+        Result.Success(
+            if (folderId == "musica") {
+                listOf(
+                    com.adamfoerster.meshsync.core.domain.model.FolderError("Albums/Live 2024.flac", "permission denied"),
+                    com.adamfoerster.meshsync.core.domain.model.FolderError("Albums/Mixes/Mix: Vol. 1.mp3", "invalid argument"),
+                )
+            } else {
+                emptyList()
+            },
+        )
     override suspend fun pendingFiles(device: DeviceId, folderId: String): Result<List<com.adamfoerster.meshsync.core.domain.model.PendingFile>, DataError.Remote> =
         Result.Success(emptyList())
     override suspend fun fileInfo(folderId: String, path: String): Result<FileInfo, DataError.Remote> =

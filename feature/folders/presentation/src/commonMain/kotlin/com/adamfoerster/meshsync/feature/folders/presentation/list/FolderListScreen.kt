@@ -74,7 +74,14 @@ fun FolderListRoot(
         tabBar = tabBar,
         onAction = { action ->
             when (action) {
-                is FolderListAction.OnFolderClick -> if (action.hasConflicts) onOpenConflicts() else onOpenSharing()
+                FolderListAction.OnOpenConflictsClick -> {
+                    viewModel.onAction(FolderListAction.OnDismissDetail)
+                    onOpenConflicts()
+                }
+                FolderListAction.OnOpenSharingClick -> {
+                    viewModel.onAction(FolderListAction.OnDismissDetail)
+                    onOpenSharing()
+                }
                 FolderListAction.OnAddClick -> onAddFolder()
                 FolderListAction.OnBrowseFilesClick -> onBrowseFiles()
                 is FolderListAction.OnIgnoreClick -> onOpenIgnores(action.id)
@@ -176,7 +183,7 @@ fun FolderListScreen(
             NgPanel(
                 modifier = Modifier.fillMaxWidth(),
                 tone = if (folder.badge.tone == Tone.Warn) PanelTone.Warn else PanelTone.Default,
-                onClick = { onAction(FolderListAction.OnFolderClick(folder.id, folder.conflicts > 0)) },
+                onClick = { onAction(FolderListAction.OnFolderClick(folder.id)) },
                 onClickLabel = stringResource(Res.string.folders_open, folder.label),
             ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -211,6 +218,8 @@ fun FolderListScreen(
             }
         }
 
+        state.detail?.let { detail -> FolderDetailDialog(detail, onAction) }
+
         NgButton(
             stringResource(Res.string.folders_browse_files),
             onClick = { onAction(FolderListAction.OnBrowseFilesClick) },
@@ -221,7 +230,7 @@ fun FolderListScreen(
 }
 
 @Composable
-private fun FolderBadgeView(badge: FolderBadge) {
+internal fun FolderBadgeView(badge: FolderBadge) {
     val (text, icon) = when (badge.kind) {
         FolderBadgeKind.UP_TO_DATE -> stringResource(Res.string.folders_badge_up_to_date) to NgIcons.Check
         FolderBadgeKind.CONFLICTS -> pluralStringResource(Res.plurals.folders_badge_conflicts, badge.count, badge.count) to NgIcons.Warning

@@ -210,6 +210,8 @@ class DeviceListViewModelTest {
             return Result.Success(Unit)
         }
 
+        override suspend fun folderErrors(folderId: String): Result<List<com.adamfoerster.meshsync.core.domain.model.FolderError>, DataError.Remote> = TODO()
+
         override suspend fun pendingFiles(device: DeviceId, folderId: String): Result<List<PendingFile>, DataError.Remote> =
             if (pendingFails) Result.Failure(DataError.Remote.CORE_UNAVAILABLE) else Result.Success(pending[folderId].orEmpty())
 

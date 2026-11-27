@@ -53,6 +53,7 @@
     <string name="release_notes_kind_new">Neu</string>
     <string name="release_notes_kind_changed">Geändert</string>
     <string name="release_notes_kind_fixed">Behoben</string>
+    <string name="release_notes_1_20_0_changed_folder_details">Ein Tippen auf einen Ordner öffnet jetzt seine Details: Status, Speicherort und, wenn die Synchronisierung scheitert, welche Dateien betroffen sind und warum. Die Übersicht, wer was teilt, ist weiterhin einen Tipp entfernt.</string>
     <string name="release_notes_1_19_0_new_share">Du kannst jetzt Dateien aus anderen Apps mit MeshSync teilen: Wähle einen synchronisierten Ordner, und die Dateien werden dort gespeichert.</string>
     <string name="release_notes_1_18_0_new_popup">Nach jedem Update erscheint jetzt einmal eine Mitteilung mit den Neuerungen. Du kannst sie in den Einstellungen neben der Version erneut öffnen.</string>
     <string name="release_notes_1_18_0_new_pending">Auf dem Tab Geräte zeigt das Menü jedes Geräts jetzt die Dateien, die es noch nicht erhalten hat.</string>

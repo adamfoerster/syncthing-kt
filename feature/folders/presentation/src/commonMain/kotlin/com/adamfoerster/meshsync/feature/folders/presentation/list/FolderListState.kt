@@ -11,6 +11,8 @@ data class FolderListState(
     val offers: List<FolderOfferUi> = emptyList(),
     /** Offers declined earlier; they can still be accepted from here. */
     val declinedOffers: List<FolderOfferUi> = emptyList(),
+    /** The folder whose details dialog is open, if any. */
+    val detail: FolderDetailUi? = null,
 )
 
 data class FolderUi(
@@ -25,7 +27,33 @@ data class FolderUi(
     val deviceInitials: List<String>,
     val devicesLine: UiText,
     val conflicts: Int,
+    /** Where the folder lives on this device. */
+    val path: String = "",
+    val deviceNames: List<String> = emptyList(),
+    /** The folder-level error the core reported (for example a missing folder path), when there is one. */
+    val error: String? = null,
 )
+
+/**
+ * Everything the folder dialog shows. [folder] follows the live overview; the per-file [errors] are read
+ * from the core when the dialog opens (and on "check again"), because they are not part of the overview.
+ */
+data class FolderDetailUi(
+    val folder: FolderUi,
+    val isLoadingErrors: Boolean = true,
+    val errors: List<FolderErrorUi> = emptyList(),
+    /** More files failed than were fetched. */
+    val errorsTruncated: Boolean = false,
+    /** The errors could not be read at all (the core did not answer). */
+    val loadError: UiText? = null,
+) {
+    /** The folder is in error but neither the core's status nor the file list says why (yet). */
+    val hasNoDetails: Boolean
+        get() = folder.badge.kind == FolderBadgeKind.ERROR && !isLoadingErrors && loadError == null &&
+            errors.isEmpty() && folder.error == null
+}
+
+data class FolderErrorUi(val path: String, val message: String)
 
 enum class FolderBadgeKind { UP_TO_DATE, CONFLICTS, SYNCING, SCANNING, WAITING, ERROR, PAUSED, LOCAL_ONLY }
 
@@ -39,7 +67,14 @@ data class FolderOfferUi(
 )
 
 sealed interface FolderListAction {
-    data class OnFolderClick(val id: String, val hasConflicts: Boolean) : FolderListAction
+    /** Opens the folder's details dialog. */
+    data class OnFolderClick(val id: String) : FolderListAction
+    data object OnDismissDetail : FolderListAction
+    /** Reads the folder's file errors again. */
+    data object OnRefreshDetail : FolderListAction
+    /** Handled by the Root because they navigate. */
+    data object OnOpenConflictsClick : FolderListAction
+    data object OnOpenSharingClick : FolderListAction
     data object OnAddClick : FolderListAction
     /** Opens the file manager; handled by the Root because it navigates. */
     data object OnBrowseFilesClick : FolderListAction

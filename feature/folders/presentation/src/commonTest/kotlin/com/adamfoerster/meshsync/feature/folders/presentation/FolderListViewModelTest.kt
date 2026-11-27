@@ -4,10 +4,20 @@ import assertk.assertThat
 import assertk.assertions.containsExactly
 import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
+import assertk.assertions.isFalse
+import assertk.assertions.isNotNull
+import assertk.assertions.isNull
+import assertk.assertions.isTrue
 import com.adamfoerster.meshsync.core.domain.model.CoreState
 import com.adamfoerster.meshsync.core.domain.model.DeclinedFolderOffer
 import com.adamfoerster.meshsync.core.domain.model.DeviceId
+import com.adamfoerster.meshsync.core.domain.model.Device
+import com.adamfoerster.meshsync.core.domain.model.DeviceStatus
 import com.adamfoerster.meshsync.core.domain.model.FileInfo
+import com.adamfoerster.meshsync.core.domain.model.Folder
+import com.adamfoerster.meshsync.core.domain.model.FolderError
+import com.adamfoerster.meshsync.core.domain.model.FolderState
+import com.adamfoerster.meshsync.core.domain.model.FolderStatus
 import com.adamfoerster.meshsync.core.domain.model.FolderType
 import com.adamfoerster.meshsync.core.domain.model.PendingFolder
 import com.adamfoerster.meshsync.core.domain.model.SyncOverview
@@ -17,6 +27,8 @@ import com.adamfoerster.meshsync.core.domain.repository.SyncthingRepository
 import com.adamfoerster.meshsync.core.domain.util.DataError
 import com.adamfoerster.meshsync.core.domain.util.EmptyResult
 import com.adamfoerster.meshsync.core.domain.util.Result
+import com.adamfoerster.meshsync.feature.folders.presentation.list.FolderBadgeKind
+import com.adamfoerster.meshsync.feature.folders.presentation.list.FolderErrorUi
 import com.adamfoerster.meshsync.feature.folders.presentation.list.FolderListAction
 import com.adamfoerster.meshsync.feature.folders.presentation.list.FolderListViewModel
 import com.adamfoerster.meshsync.feature.folders.presentation.list.FolderOfferUi
@@ -89,6 +101,119 @@ class FolderListViewModelTest {
         assertThat(viewModel.state.value.declinedOffers).containsExactly(FolderOfferUi("docs", "Docs", laptop.value, "Notebook"))
     }
 
+    private fun withFolderInError(error: String? = null) {
+        repository.overview.update { o ->
+            o?.copy(
+                devices = listOf(Device(laptop, "Notebook", false, DeviceStatus.CONNECTED, 100.0, null, listOf("vault"))),
+                folders = listOf(
+                    Folder(
+                        id = "vault", label = "Life Vault", path = "/storage/emulated/0/Life Vault", type = FolderType.SEND_RECEIVE,
+                        paused = false, deviceIds = listOf(laptop),
+                        status = FolderStatus(FolderState.ERROR, 631_000_000, 630_987_000, 12_700, 1, 1, error),
+                    ),
+                ),
+            )
+        }
+    }
+
+    @Test
+    fun tappingAFolderInErrorShowsEachFileAndWhyItFailed() = runTest {
+        withFolderInError()
+        repository.errorsResult = Result.Success(
+            listOf(
+                FolderError("b/Mix: Vol. 1.mp3", "invalid argument"),
+                FolderError("A/workspace.json", "permission denied"),
+            ),
+        )
+        collect()
+
+        viewModel.onAction(FolderListAction.OnFolderClick("vault"))
+
+        val detail = viewModel.state.value.detail
+        assertThat(detail).isNotNull()
+        assertThat(detail!!.folder.label).isEqualTo("Life Vault")
+        assertThat(detail.folder.badge.kind).isEqualTo(FolderBadgeKind.ERROR)
+        assertThat(detail.folder.path).isEqualTo("/storage/emulated/0/Life Vault")
+        assertThat(detail.folder.deviceNames).containsExactly("Notebook")
+        assertThat(detail.isLoadingErrors).isFalse()
+        assertThat(detail.errors).containsExactly(
+            FolderErrorUi("A/workspace.json", "permission denied"),
+            FolderErrorUi("b/Mix: Vol. 1.mp3", "invalid argument"),
+        )
+        assertThat(repository.errorRequests).containsExactly("vault")
+    }
+
+    @Test
+    fun theFolderLevelErrorFromTheCoreIsShown() = runTest {
+        withFolderInError(error = "folder path missing")
+        collect()
+
+        viewModel.onAction(FolderListAction.OnFolderClick("vault"))
+
+        val detail = viewModel.state.value.detail!!
+        assertThat(detail.folder.error).isEqualTo("folder path missing")
+        assertThat(detail.hasNoDetails).isFalse()
+    }
+
+    @Test
+    fun aFolderInErrorWithoutAnyReasonSaysSo() = runTest {
+        withFolderInError()
+        collect()
+
+        viewModel.onAction(FolderListAction.OnFolderClick("vault"))
+
+        assertThat(viewModel.state.value.detail!!.hasNoDetails).isTrue()
+    }
+
+    @Test
+    fun whenTheErrorsCannotBeReadTheDialogReportsIt() = runTest {
+        withFolderInError()
+        repository.errorsResult = Result.Failure(DataError.Remote.CORE_UNAVAILABLE)
+        collect()
+
+        viewModel.onAction(FolderListAction.OnFolderClick("vault"))
+
+        val detail = viewModel.state.value.detail!!
+        assertThat(detail.loadError).isNotNull()
+        assertThat(detail.errors).isEmpty()
+        assertThat(detail.hasNoDetails).isFalse()
+    }
+
+    @Test
+    fun checkingAgainReadsTheErrorsAgain() = runTest {
+        withFolderInError()
+        collect()
+        viewModel.onAction(FolderListAction.OnFolderClick("vault"))
+        repository.errorsResult = Result.Success(listOf(FolderError("a.txt", "no such file or directory")))
+
+        viewModel.onAction(FolderListAction.OnRefreshDetail)
+
+        assertThat(repository.errorRequests).containsExactly("vault", "vault")
+        assertThat(viewModel.state.value.detail!!.errors).containsExactly(FolderErrorUi("a.txt", "no such file or directory"))
+    }
+
+    @Test
+    fun dismissingClosesTheDialog() = runTest {
+        withFolderInError()
+        collect()
+        viewModel.onAction(FolderListAction.OnFolderClick("vault"))
+
+        viewModel.onAction(FolderListAction.OnDismissDetail)
+
+        assertThat(viewModel.state.value.detail).isNull()
+    }
+
+    @Test
+    fun theDialogClosesWhenTheFolderDisappears() = runTest {
+        withFolderInError()
+        collect()
+        viewModel.onAction(FolderListAction.OnFolderClick("vault"))
+
+        repository.overview.update { it?.copy(folders = emptyList()) }
+
+        assertThat(viewModel.state.value.detail).isNull()
+    }
+
     private class FakeCore : SyncthingCore {
         override val state: StateFlow<CoreState> = MutableStateFlow(CoreState.Running)
         override fun start() = Unit
@@ -149,6 +274,13 @@ class FolderListViewModelTest {
         override suspend fun scan(folderId: String, subPath: String?) = unused()
         override suspend fun ignorePatterns(folderId: String): Result<List<String>, DataError.Remote> = unused()
         override suspend fun setIgnorePatterns(folderId: String, lines: List<String>) = unused()
+        var errorsResult: Result<List<FolderError>, DataError.Remote> = Result.Success(emptyList())
+        val errorRequests = mutableListOf<String>()
+
+        override suspend fun folderErrors(folderId: String): Result<List<FolderError>, DataError.Remote> {
+            errorRequests += folderId
+            return errorsResult
+        }
         override suspend fun pendingFiles(device: DeviceId, folderId: String): Result<List<com.adamfoerster.meshsync.core.domain.model.PendingFile>, DataError.Remote> = TODO()
         override suspend fun fileInfo(folderId: String, path: String): Result<FileInfo, DataError.Remote> = unused()
 

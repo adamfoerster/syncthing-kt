@@ -53,6 +53,7 @@
     <string name="release_notes_kind_new">Νέο</string>
     <string name="release_notes_kind_changed">Αλλαγή</string>
     <string name="release_notes_kind_fixed">Διορθώθηκε</string>
+    <string name="release_notes_1_20_0_changed_folder_details">Πατώντας έναν φάκελο ανοίγουν πλέον οι λεπτομέρειές του: κατάσταση, τοποθεσία και, αν αποτύχει ο συγχρονισμός, ποια αρχεία απέτυχαν και γιατί. Ο χάρτης κοινής χρήσης είναι ακόμη ένα πάτημα μακριά.</string>
     <string name="release_notes_1_19_0_new_share">Μπορείτε πλέον να μοιράζεστε αρχεία από άλλες εφαρμογές με το MeshSync: επιλέξτε έναν συγχρονισμένο φάκελο και τα αρχεία αποθηκεύονται εκεί.</string>
     <string name="release_notes_1_18_0_new_popup">Μετά από κάθε ενημέρωση εμφανίζεται πλέον μία φορά ένα μήνυμα με τα νέα. Μπορείτε να το ανοίξετε ξανά στις Ρυθμίσεις, δίπλα στην έκδοση.</string>
     <string name="release_notes_1_18_0_new_pending">Στην καρτέλα Συσκευές, το μενού κάθε συσκευής δείχνει τώρα τα αρχεία που δεν έχει λάβει ακόμη.</string>

@@ -8,6 +8,13 @@ recente listada aqui.
 
 ## [Unreleased]
 
+## [1.20.0] - 2026-11-26
+
+### Alterado
+- **Tocar em uma pasta agora mostra os detalhes dela**, em vez de abrir o mapa de quem compartilha o quê: situação, tamanho, progresso, local no aparelho e com quais aparelhos ela é compartilhada.
+- Quando a pasta está com **erro**, o diálogo mostra o motivo: o erro da própria pasta (por exemplo, caminho inexistente) e, arquivo por arquivo, o texto de erro do Syncthing (como "permission denied"). Os dados vêm de `/rest/folder/errors`; o botão **Verificar de novo** lê de novo.
+- O mapa de quem compartilha o quê e a lista de conflitos continuam a um toque de distância, pelos botões do diálogo (**Ver quem compartilha o quê** e, quando há conflitos, **Resolver conflitos**).
+
 ## [1.19.0] - 2026-11-16
 
 ### Adicionado

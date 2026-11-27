@@ -85,4 +85,16 @@
     <string name="ignore_help_comment">Un comentario; Syncthing lo salta.</string>
     <string name="ignore_save">Guardar reglas</string>
     <string name="ignore_unsaved">Tienes cambios que aún no se han guardado.</string>
+    <string name="folder_detail_close">Cerrar</string>
+    <string name="folder_detail_refresh">Comprobar de nuevo</string>
+    <string name="folder_detail_conflicts">Resolver conflictos</string>
+    <string name="folder_detail_sharing">Ver quién comparte qué</string>
+    <string name="folder_detail_path_label">Ubicación</string>
+    <string name="folder_detail_devices_label">Compartida con</string>
+    <string name="folder_detail_error_title">Error de la carpeta</string>
+    <string name="folder_detail_errors_title">Qué salió mal</string>
+    <string name="folder_detail_errors_loading">Leyendo los detalles del error…</string>
+    <string name="folder_detail_errors_none">El núcleo informó de un error, pero sin detalles. Inténtalo de nuevo en un momento.</string>
+    <string name="folder_detail_errors_hint">Estos archivos se reintentan solos. Corrige la causa (por ejemplo, el nombre o los permisos del archivo) y se sincronizarán en el siguiente intento.</string>
+    <string name="folder_detail_errors_limit">Mostrando solo los primeros %1$d errores.</string>
 </resources>

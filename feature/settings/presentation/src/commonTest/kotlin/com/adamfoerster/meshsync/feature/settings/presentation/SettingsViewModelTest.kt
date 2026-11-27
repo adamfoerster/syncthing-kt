@@ -146,6 +146,7 @@ class SettingsViewModelTest {
         override suspend fun scan(folderId: String, subPath: String?): EmptyResult<DataError.Remote> = TODO()
         override suspend fun ignorePatterns(folderId: String): Result<List<String>, DataError.Remote> = TODO()
         override suspend fun setIgnorePatterns(folderId: String, lines: List<String>): EmptyResult<DataError.Remote> = TODO()
+        override suspend fun folderErrors(folderId: String): Result<List<com.adamfoerster.meshsync.core.domain.model.FolderError>, DataError.Remote> = TODO()
         override suspend fun pendingFiles(device: DeviceId, folderId: String): Result<List<com.adamfoerster.meshsync.core.domain.model.PendingFile>, DataError.Remote> = TODO()
         override suspend fun fileInfo(folderId: String, path: String): Result<FileInfo, DataError.Remote> = TODO()
     }

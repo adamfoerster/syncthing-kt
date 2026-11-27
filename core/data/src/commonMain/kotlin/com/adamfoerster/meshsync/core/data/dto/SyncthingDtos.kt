@@ -181,6 +181,17 @@ data class NeedFileDto(
 )
 
 @Serializable
+data class FolderErrorsDto(
+    val errors: List<FolderErrorDto>? = null,
+)
+
+@Serializable
+data class FolderErrorDto(
+    val path: String = "",
+    val error: String = "",
+)
+
+@Serializable
 data class EventDto(
     val id: Long,
     val type: String = "",

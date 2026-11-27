@@ -72,6 +72,14 @@ while the user is deciding, the write is refused.
 
 There is no common ancestor (Syncthing does not keep one), so every merge is two-way.
 
+## Folder details and errors
+
+Tapping a card on the **Folders** tab opens the folder dialog (`FolderDetailDialog`, in `feature:folders`): status, size,
+progress, where the folder lives on this device and which devices it is shared with. When the folder is in **error**, the
+dialog shows why: the folder-level error (`error` from `/rest/db/status`, for example a missing path) and, file by file, the
+core's own error text (`GET /rest/folder/errors`, through `SyncthingRepository.folderErrors`, up to 100 entries). **Check
+again** reads the errors again. The sharing map and the conflict list open from buttons in the dialog.
+
 ## Ignored files
 
 Each card on the **Folders** tab has an **Ignored files** button that opens the editor for that folder's

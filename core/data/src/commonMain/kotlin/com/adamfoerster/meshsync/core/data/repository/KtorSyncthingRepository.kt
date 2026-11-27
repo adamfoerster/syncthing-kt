@@ -7,6 +7,7 @@ import com.adamfoerster.meshsync.core.data.dto.NewFolderDto
 import com.adamfoerster.meshsync.core.data.mapper.toDeclinedOffers
 import com.adamfoerster.meshsync.core.data.mapper.toDevice
 import com.adamfoerster.meshsync.core.data.mapper.toFileInfo
+import com.adamfoerster.meshsync.core.data.mapper.toFolderError
 import com.adamfoerster.meshsync.core.data.mapper.toFolder
 import com.adamfoerster.meshsync.core.data.mapper.toFolderStatus
 import com.adamfoerster.meshsync.core.data.mapper.toInstantOrNull
@@ -19,6 +20,7 @@ import com.adamfoerster.meshsync.core.domain.model.DeviceId
 import com.adamfoerster.meshsync.core.domain.model.FileInfo
 import com.adamfoerster.meshsync.core.domain.model.FolderStatus
 import com.adamfoerster.meshsync.core.domain.model.FolderType
+import com.adamfoerster.meshsync.core.domain.model.FolderError
 import com.adamfoerster.meshsync.core.domain.model.PendingFile
 import com.adamfoerster.meshsync.core.domain.model.SyncOverview
 import com.adamfoerster.meshsync.core.domain.repository.SyncthingCore
@@ -256,6 +258,10 @@ class KtorSyncthingRepository(
     override suspend fun pendingFiles(device: DeviceId, folderId: String): Result<List<PendingFile>, DataError.Remote> =
         api.remoteNeed(folderId, device.value, SyncthingRepository.PENDING_FILES_LIMIT)
             .map { dto -> dto.files.orEmpty().map { it.toPendingFile() } }
+
+    override suspend fun folderErrors(folderId: String): Result<List<FolderError>, DataError.Remote> =
+        api.folderErrors(folderId, SyncthingRepository.FOLDER_ERRORS_LIMIT)
+            .map { dto -> dto.errors.orEmpty().map { it.toFolderError() } }
 
     private suspend fun EmptyResult<DataError.Remote>.refreshOnSuccess(): EmptyResult<DataError.Remote> =
         onSuccess { refreshNow() }

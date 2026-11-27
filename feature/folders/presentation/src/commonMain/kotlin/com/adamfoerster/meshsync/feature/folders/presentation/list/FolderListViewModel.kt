@@ -20,10 +20,14 @@ import com.adamfoerster.meshsync.feature.folders.presentation.resources.folders_
 import com.adamfoerster.meshsync.feature.folders.presentation.resources.folders_devices_offline
 import com.adamfoerster.meshsync.feature.folders.presentation.resources.folders_not_shared
 import com.adamfoerster.meshsync.feature.folders.presentation.resources.folders_with_devices
+import com.adamfoerster.meshsync.core.domain.util.Result
+import com.adamfoerster.meshsync.core.presentation.toUiText
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class FolderListViewModel(
@@ -32,12 +36,30 @@ class FolderListViewModel(
     conflicts: ConflictSummary,
 ) : ViewModel() {
 
-    val state: StateFlow<FolderListState> = combine(core.state, repository.overview, conflicts.countsByFolder) { coreState, overview, counts ->
+    /** The open folder dialog: which folder, and what reading its errors returned so far. */
+    private data class DetailLoad(
+        val folderId: String,
+        val isLoading: Boolean = true,
+        val errors: List<FolderErrorUi> = emptyList(),
+        val truncated: Boolean = false,
+        val failure: UiText? = null,
+    )
+
+    private val detail = MutableStateFlow<DetailLoad?>(null)
+
+    val state: StateFlow<FolderListState> = combine(core.state, repository.overview, conflicts.countsByFolder, detail) { coreState, overview, counts, load ->
         if (overview == null) return@combine FolderListState(coreState = coreState)
+        val folders = overview.folders.sortedBy { it.label.lowercase() }.map { it.toUi(overview, counts[it.id] ?: 0) }
         FolderListState(
             coreState = coreState,
             isLoaded = true,
-            folders = overview.folders.sortedBy { it.label.lowercase() }.map { it.toUi(overview, counts[it.id] ?: 0) },
+            folders = folders,
+            detail = load?.let { l ->
+                // The folder can vanish (removed on another screen) while the dialog is open.
+                folders.firstOrNull { it.id == l.folderId }?.let { folder ->
+                    FolderDetailUi(folder, l.isLoading, l.errors, l.truncated, l.failure)
+                }
+            },
             offers = overview.pendingFolders.map { FolderOfferUi(it.folderId, it.label, it.offeredBy.value, it.offeredByName) },
             declinedOffers = overview.declinedFolders.map { FolderOfferUi(it.folderId, it.label, it.offeredBy.value, it.offeredByName) },
         )
@@ -45,6 +67,9 @@ class FolderListViewModel(
 
     fun onAction(action: FolderListAction) {
         when (action) {
+            is FolderListAction.OnFolderClick -> loadErrors(action.id)
+            FolderListAction.OnRefreshDetail -> detail.value?.let { loadErrors(it.folderId) }
+            FolderListAction.OnDismissDetail -> detail.value = null
             is FolderListAction.OnDismissOffer -> viewModelScope.launch {
                 repository.declineFolderOffer(action.offer.folderId, action.offer.label, DeviceId(action.offer.deviceId))
             }
@@ -55,6 +80,24 @@ class FolderListViewModel(
             }
             FolderListAction.OnStartCore -> core.start()
             else -> Unit
+        }
+    }
+
+    private fun loadErrors(folderId: String) {
+        detail.value = DetailLoad(folderId)
+        viewModelScope.launch {
+            val result = repository.folderErrors(folderId)
+            val loaded = when (result) {
+                is Result.Success -> DetailLoad(
+                    folderId = folderId,
+                    isLoading = false,
+                    errors = result.data.sortedBy { it.path.lowercase() }.map { FolderErrorUi(it.path, it.message) },
+                    truncated = result.data.size >= SyncthingRepository.FOLDER_ERRORS_LIMIT,
+                )
+                is Result.Failure -> DetailLoad(folderId, isLoading = false, failure = result.error.toUiText())
+            }
+            // The dialog may have been closed (or opened for another folder) meanwhile.
+            detail.update { current -> if (current?.folderId == folderId) loaded else current }
         }
     }
 
@@ -89,6 +132,9 @@ class FolderListViewModel(
                 else -> UiText.Plural(Res.plurals.folders_with_devices, members.size, members.size)
             },
             conflicts = conflictCount,
+            path = path,
+            deviceNames = members.map { it.name },
+            error = status.error,
         )
     }
 }

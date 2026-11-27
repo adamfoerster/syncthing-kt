@@ -85,4 +85,16 @@
     <string name="ignore_help_comment">Un commento; Syncthing lo salta.</string>
     <string name="ignore_save">Salva le regole</string>
     <string name="ignore_unsaved">Hai modifiche non ancora salvate.</string>
+    <string name="folder_detail_close">Chiudi</string>
+    <string name="folder_detail_refresh">Controlla di nuovo</string>
+    <string name="folder_detail_conflicts">Risolvi i conflitti</string>
+    <string name="folder_detail_sharing">Vedi chi condivide cosa</string>
+    <string name="folder_detail_path_label">Posizione</string>
+    <string name="folder_detail_devices_label">Condivisa con</string>
+    <string name="folder_detail_error_title">Errore della cartella</string>
+    <string name="folder_detail_errors_title">Cosa è andato storto</string>
+    <string name="folder_detail_errors_loading">Lettura dei dettagli dell’errore…</string>
+    <string name="folder_detail_errors_none">Il nucleo ha segnalato un errore ma senza dettagli. Riprova tra un momento.</string>
+    <string name="folder_detail_errors_hint">Questi file vengono ritentati automaticamente. Correggi la causa (ad esempio il nome o i permessi del file) e verranno sincronizzati al prossimo tentativo.</string>
+    <string name="folder_detail_errors_limit">Mostrati solo i primi %1$d errori.</string>
 </resources>

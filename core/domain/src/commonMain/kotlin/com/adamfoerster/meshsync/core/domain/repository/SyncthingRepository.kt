@@ -2,6 +2,7 @@ package com.adamfoerster.meshsync.core.domain.repository
 
 import com.adamfoerster.meshsync.core.domain.model.DeviceId
 import com.adamfoerster.meshsync.core.domain.model.FileInfo
+import com.adamfoerster.meshsync.core.domain.model.FolderError
 import com.adamfoerster.meshsync.core.domain.model.FolderType
 import com.adamfoerster.meshsync.core.domain.model.PendingFile
 import com.adamfoerster.meshsync.core.domain.model.SyncOverview
@@ -65,7 +66,14 @@ interface SyncthingRepository {
      */
     suspend fun pendingFiles(device: DeviceId, folderId: String): Result<List<PendingFile>, DataError.Remote>
 
+    /**
+     * Files of [folderId] that failed to sync on this device, with the reason for each (`/rest/folder/errors`).
+     * Capped at [FOLDER_ERRORS_LIMIT] entries; empty when nothing failed.
+     */
+    suspend fun folderErrors(folderId: String): Result<List<FolderError>, DataError.Remote>
+
     companion object {
         const val PENDING_FILES_LIMIT = 500
+        const val FOLDER_ERRORS_LIMIT = 100
     }
 }

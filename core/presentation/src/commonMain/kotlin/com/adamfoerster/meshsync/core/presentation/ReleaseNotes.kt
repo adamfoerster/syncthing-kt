@@ -20,6 +20,7 @@ import com.adamfoerster.meshsync.core.presentation.resources.release_notes_1_18_
 import com.adamfoerster.meshsync.core.presentation.resources.release_notes_1_18_0_new_pending
 import com.adamfoerster.meshsync.core.presentation.resources.release_notes_1_18_0_new_popup
 import com.adamfoerster.meshsync.core.presentation.resources.release_notes_1_19_0_new_share
+import com.adamfoerster.meshsync.core.presentation.resources.release_notes_1_20_0_changed_folder_details
 import com.adamfoerster.meshsync.core.presentation.resources.release_notes_close
 import com.adamfoerster.meshsync.core.presentation.resources.release_notes_kind_changed
 import com.adamfoerster.meshsync.core.presentation.resources.release_notes_kind_fixed
@@ -45,6 +46,10 @@ data class ReleaseNote(val version: String, val items: List<ReleaseNoteItem>)
  */
 object ReleaseNotes {
     val entries: List<ReleaseNote> = listOf(
+        ReleaseNote(
+            "1.20.0",
+            listOf(ReleaseNoteItem(ReleaseNoteKind.Changed, Res.string.release_notes_1_20_0_changed_folder_details)),
+        ),
         ReleaseNote(
             "1.19.0",
             listOf(ReleaseNoteItem(ReleaseNoteKind.New, Res.string.release_notes_1_19_0_new_share)),

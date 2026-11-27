@@ -6,6 +6,7 @@ import com.adamfoerster.meshsync.core.data.dto.DbFileDto
 import com.adamfoerster.meshsync.core.data.dto.DeviceConfigDto
 import com.adamfoerster.meshsync.core.data.dto.DeviceStatsDto
 import com.adamfoerster.meshsync.core.data.dto.FolderConfigDto
+import com.adamfoerster.meshsync.core.data.dto.FolderErrorDto
 import com.adamfoerster.meshsync.core.data.dto.FolderStatusDto
 import com.adamfoerster.meshsync.core.data.dto.NeedFileDto
 import com.adamfoerster.meshsync.core.data.dto.PendingDeviceDto
@@ -17,6 +18,7 @@ import com.adamfoerster.meshsync.core.domain.model.DeviceStatus
 import com.adamfoerster.meshsync.core.domain.model.FileInfo
 import com.adamfoerster.meshsync.core.domain.model.Folder
 import com.adamfoerster.meshsync.core.domain.model.FolderState
+import com.adamfoerster.meshsync.core.domain.model.FolderError
 import com.adamfoerster.meshsync.core.domain.model.FolderStatus
 import com.adamfoerster.meshsync.core.domain.model.FolderType
 import com.adamfoerster.meshsync.core.domain.model.PendingDevice
@@ -125,6 +127,8 @@ fun DbFileDto.toFileInfo(path: String): FileInfo {
 }
 
 /** The core reports the type as `FILE_INFO_TYPE_DIRECTORY` (older versions: `DIRECTORY`). */
+fun FolderErrorDto.toFolderError() = FolderError(path = path, message = error)
+
 fun NeedFileDto.toPendingFile() = PendingFile(
     path = name,
     size = size,

@@ -85,4 +85,16 @@
     <string name="ignore_help_comment">Un commentaire ; Syncthing le saute.</string>
     <string name="ignore_save">Enregistrer les règles</string>
     <string name="ignore_unsaved">Vous avez des modifications non enregistrées.</string>
+    <string name="folder_detail_close">Fermer</string>
+    <string name="folder_detail_refresh">Vérifier à nouveau</string>
+    <string name="folder_detail_conflicts">Résoudre les conflits</string>
+    <string name="folder_detail_sharing">Voir qui partage quoi</string>
+    <string name="folder_detail_path_label">Emplacement</string>
+    <string name="folder_detail_devices_label">Partagé avec</string>
+    <string name="folder_detail_error_title">Erreur du dossier</string>
+    <string name="folder_detail_errors_title">Ce qui a échoué</string>
+    <string name="folder_detail_errors_loading">Lecture des détails de l’erreur…</string>
+    <string name="folder_detail_errors_none">Le noyau a signalé une erreur sans donner de détails. Réessayez dans un instant.</string>
+    <string name="folder_detail_errors_hint">Ces fichiers sont réessayés automatiquement. Corrigez la cause (par exemple le nom ou les autorisations du fichier) et ils seront synchronisés à la prochaine tentative.</string>
+    <string name="folder_detail_errors_limit">Seules les %1$d premières erreurs sont affichées.</string>
 </resources>

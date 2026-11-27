@@ -85,4 +85,16 @@
     <string name="ignore_help_comment">A comment; Syncthing skips it.</string>
     <string name="ignore_save">Save rules</string>
     <string name="ignore_unsaved">You have changes that are not saved yet.</string>
+    <string name="folder_detail_close">Close</string>
+    <string name="folder_detail_refresh">Check again</string>
+    <string name="folder_detail_conflicts">Resolve conflicts</string>
+    <string name="folder_detail_sharing">See who shares what</string>
+    <string name="folder_detail_path_label">Location</string>
+    <string name="folder_detail_devices_label">Shared with</string>
+    <string name="folder_detail_error_title">Folder error</string>
+    <string name="folder_detail_errors_title">What went wrong</string>
+    <string name="folder_detail_errors_loading">Reading the error details…</string>
+    <string name="folder_detail_errors_none">The core reported an error but gave no details. Try again in a moment.</string>
+    <string name="folder_detail_errors_hint">These files are tried again on their own. Fix the cause (for example, the file’s name or permissions) and they sync on the next attempt.</string>
+    <string name="folder_detail_errors_limit">Showing only the first %1$d errors.</string>
 </resources>

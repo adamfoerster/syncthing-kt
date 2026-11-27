@@ -85,4 +85,16 @@
     <string name="ignore_help_comment">Ein Kommentar; Syncthing überspringt ihn.</string>
     <string name="ignore_save">Regeln speichern</string>
     <string name="ignore_unsaved">Es gibt noch nicht gespeicherte Änderungen.</string>
+    <string name="folder_detail_close">Schließen</string>
+    <string name="folder_detail_refresh">Erneut prüfen</string>
+    <string name="folder_detail_conflicts">Konflikte lösen</string>
+    <string name="folder_detail_sharing">Ansehen, wer was teilt</string>
+    <string name="folder_detail_path_label">Speicherort</string>
+    <string name="folder_detail_devices_label">Geteilt mit</string>
+    <string name="folder_detail_error_title">Ordnerfehler</string>
+    <string name="folder_detail_errors_title">Was schiefgelaufen ist</string>
+    <string name="folder_detail_errors_loading">Fehlerdetails werden gelesen…</string>
+    <string name="folder_detail_errors_none">Der Kern hat einen Fehler gemeldet, aber keine Details genannt. Versuche es gleich noch einmal.</string>
+    <string name="folder_detail_errors_hint">Diese Dateien werden automatisch erneut versucht. Behebe die Ursache (zum Beispiel den Namen oder die Berechtigungen der Datei), dann werden sie beim nächsten Versuch synchronisiert.</string>
+    <string name="folder_detail_errors_limit">Es werden nur die ersten %1$d Fehler angezeigt.</string>
 </resources>

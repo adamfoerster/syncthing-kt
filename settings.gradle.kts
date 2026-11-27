@@ -17,6 +17,11 @@ pluginManagement {
     }
 }
 
+plugins {
+    // Lets Gradle download the JDK named in gradle/gradle-daemon-jvm.properties (task updateDaemonJvm).
+    id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
+}
+
 dependencyResolutionManagement {
     repositories {
         google {

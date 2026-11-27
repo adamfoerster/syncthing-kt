@@ -53,6 +53,7 @@
     <string name="release_notes_kind_new">Novo</string>
     <string name="release_notes_kind_changed">Alterado</string>
     <string name="release_notes_kind_fixed">Corrigido</string>
+    <string name="release_notes_1_20_0_changed_folder_details">Tocar em uma pasta agora abre os detalhes dela: situação, local e, quando a sincronização falha, quais arquivos falharam e por quê. O mapa de quem compartilha o quê continua a um toque de distância.</string>
     <string name="release_notes_1_19_0_new_share">Agora você pode compartilhar arquivos de outros apps com o MeshSync: escolha uma pasta sincronizada e os arquivos são salvos nela.</string>
     <string name="release_notes_1_18_0_new_popup">Agora uma mensagem de novidades aparece uma vez após cada atualização. Você pode abri-la de novo em Configurações, ao lado da versão.</string>
     <string name="release_notes_1_18_0_new_pending">Na aba Aparelhos, o menu de cada aparelho agora mostra os arquivos que ele ainda não recebeu.</string>

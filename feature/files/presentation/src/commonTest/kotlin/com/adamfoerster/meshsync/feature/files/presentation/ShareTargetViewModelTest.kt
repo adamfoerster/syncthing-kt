@@ -157,6 +157,7 @@ class ShareTargetViewModelTest {
         override suspend fun restoreDeclinedFolder(folderId: String, device: DeviceId) = unused()
         override suspend fun setMyName(name: String) = unused()
         override suspend fun renameDevice(id: DeviceId, name: String) = unused()
+        override suspend fun folderErrors(folderId: String): Result<List<com.adamfoerster.meshsync.core.domain.model.FolderError>, DataError.Remote> = TODO()
         override suspend fun pendingFiles(device: DeviceId, folderId: String): Result<List<PendingFile>, DataError.Remote> = unused()
         override suspend fun fileInfo(folderId: String, path: String): Result<FileInfo, DataError.Remote> = unused()
 

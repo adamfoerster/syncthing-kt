@@ -7,6 +7,7 @@ import com.adamfoerster.meshsync.core.data.dto.DbFileDto
 import com.adamfoerster.meshsync.core.data.dto.DeviceStatsDto
 import com.adamfoerster.meshsync.core.data.dto.EventDto
 import com.adamfoerster.meshsync.core.data.dto.FolderStatsDto
+import com.adamfoerster.meshsync.core.data.dto.FolderErrorsDto
 import com.adamfoerster.meshsync.core.data.dto.FolderStatusDto
 import com.adamfoerster.meshsync.core.data.dto.IgnoresDto
 import com.adamfoerster.meshsync.core.data.dto.NewDeviceDto
@@ -122,6 +123,16 @@ class SyncthingApi(private val client: HttpClient) {
             client.get("rest/db/remoteneed") {
                 parameter("folder", folderId)
                 parameter("device", deviceId)
+                parameter("page", 1)
+                parameter("perpage", perPage)
+            }
+        }
+
+    /** Files of [folderId] that failed to sync, first page of [perPage] entries. */
+    suspend fun folderErrors(folderId: String, perPage: Int): Result<FolderErrorsDto, DataError.Remote> =
+        safeCall {
+            client.get("rest/folder/errors") {
+                parameter("folder", folderId)
                 parameter("page", 1)
                 parameter("perpage", perPage)
             }
