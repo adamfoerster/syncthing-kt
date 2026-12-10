@@ -8,6 +8,11 @@ recente listada aqui.
 
 ## [Unreleased]
 
+## [1.21.0] - 2026-12-10
+
+### Adicionado
+- **Aviso de atualização no Windows e no macOS**: o MeshSync consulta, ao abrir e depois a cada 12 horas, qual é a versão mais recente publicada para o seu sistema. Se houver uma mais nova, uma mensagem mostra a versão disponível e a instalada, com o botão **Baixar**, que abre a [página de downloads](https://reinoeterno.online/90._assets/reinoeterno.online/meshsync_-_downloads/) no navegador, e o menu da bandeja (ou da barra de menus) ganha o item **Atualização disponível**, que reabre o aviso. Fechar o aviso o esconde até o próximo início do app. Sem internet, nada é mostrado.
+
 ## [1.20.0] - 2026-11-26
 
 ### Alterado

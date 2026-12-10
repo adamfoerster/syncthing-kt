@@ -14,4 +14,10 @@
     <string name="tray_status_missing">MeshSync: Syncthing non trovato</string>
     <string name="core_exit">Syncthing è terminato (codice %1$s).</string>
     <string name="core_start_timeout">Syncthing non ha risposto in tempo.</string>
+    <string name="update_available_title">È disponibile MeshSync %1$s</string>
+    <string name="update_available_installed">Versione installata: %1$s</string>
+    <string name="update_available_body">Apri la pagina dei download, scarica il nuovo programma di installazione ed eseguilo. Cartelle, dispositivi e impostazioni vengono mantenuti.</string>
+    <string name="update_available_dismiss">Più tardi</string>
+    <string name="update_available_download">Scarica</string>
+    <string name="tray_update_available">Aggiornamento disponibile: MeshSync %1$s</string>
 </resources>

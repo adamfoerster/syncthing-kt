@@ -83,6 +83,8 @@ e reabra o app. Use o emulador para testes manuais, não o aparelho físico do u
   autostart (`Autostart.forCurrentOs`: HKCU Run no Windows, LaunchAgent no macOS). O SO vem de `HostOs` (passe-o, não leia `os.name`).
   Todo código específico de SO fica ali; os módulos KMP ganham só o target `jvm("desktop")` e seus `actual`s.
   Dados em `%LOCALAPPDATA%\MeshSync` / `~/Library/Application Support/MeshSync`. O `upgradeUuid` do instalador nunca muda.
+  Aviso de atualização: `UpdateChecker` (`desktopApp/update`) lê `meshsync-version.txt` (linhas `windows=`/`macos=`) ao abrir e a
+  cada 12 h; versão maior que `app.version` abre `UpdateAvailableDialog` (**Baixar** abre a página de downloads via `DesktopPlatformActions.openUrl`) e um item na bandeja.
 - Conflitos: detecção e resolução são operações de arquivo (Okio) em `feature:conflicts:data`; nada é apagado,
   versões substituídas vão para `.stversions/`. Preserve essa garantia.
 

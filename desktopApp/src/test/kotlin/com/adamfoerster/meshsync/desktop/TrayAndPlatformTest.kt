@@ -62,6 +62,15 @@ class TrayAndPlatformTest {
     }
 
     @Test
+    fun `links open in the default browser of each OS`() {
+        val url = "https://example.org/a?b=1&c=2"
+        assertThat(DesktopPlatformActions.openUrlCommand(url, HostOs.Windows))
+            .isEqualTo(listOf("rundll32", "url.dll,FileProtocolHandler", url))
+        assertThat(DesktopPlatformActions.openUrlCommand(url, HostOs.MacOs)).isEqualTo(listOf("open", url))
+        assertThat(DesktopPlatformActions.openUrlCommand(url, HostOs.Other)).isEqualTo(listOf("xdg-open", url))
+    }
+
+    @Test
     fun `the desktop never asks for storage access`() {
         val actions = DesktopPlatformActions()
         assertThat(actions.hasStorageAccess()).isTrue()

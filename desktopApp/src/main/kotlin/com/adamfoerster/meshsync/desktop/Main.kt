@@ -25,6 +25,7 @@ import com.adamfoerster.meshsync.app.di.sharedModules
 import com.adamfoerster.meshsync.core.data.di.AppScope
 import com.adamfoerster.meshsync.core.data.network.SyncthingEndpoint
 import com.adamfoerster.meshsync.core.data.repository.FolderOfferAutoAccepter
+import com.adamfoerster.meshsync.core.designsystem.theme.SyncthingTheme
 import com.adamfoerster.meshsync.core.domain.preferences.AppInfo
 import com.adamfoerster.meshsync.core.domain.preferences.AppPreferences
 import com.adamfoerster.meshsync.core.domain.repository.SyncthingCore
@@ -45,16 +46,23 @@ import com.adamfoerster.meshsync.desktop.resources.tray_status_missing
 import com.adamfoerster.meshsync.desktop.resources.tray_status_paused
 import com.adamfoerster.meshsync.desktop.resources.tray_status_running
 import com.adamfoerster.meshsync.desktop.resources.tray_status_starting
+import com.adamfoerster.meshsync.desktop.resources.tray_update_available
 import com.adamfoerster.meshsync.desktop.resources.window_title
+import com.adamfoerster.meshsync.desktop.update.HttpVersionSource
+import com.adamfoerster.meshsync.desktop.update.UpdateAvailableDialog
+import com.adamfoerster.meshsync.desktop.update.UpdateChecker
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.core.context.startKoin
 import org.koin.dsl.binds
 import org.koin.dsl.module
 import java.util.Locale
+import kotlin.time.Duration.Companion.hours
 
 fun main(args: Array<String>) {
     val os = HostOs.current()
@@ -88,12 +96,14 @@ fun main(args: Array<String>) {
         exited = { code -> runBlocking { getString(Res.string.core_exit, code.toString()) } },
         startTimeout = runBlocking { getString(Res.string.core_start_timeout) },
     )
+    // Set from app.version by desktopApp/build.gradle.kts (run and packaged); empty in other launches.
+    val appVersion = System.getProperty("meshsync.version").orEmpty()
+    val updateChecker = UpdateChecker(HttpVersionSource(), os, appVersion)
     val koin = startKoin {
         modules(
             sharedModules + module {
                 single<AppPreferences> { preferences }
-                // Set from app.version by desktopApp/build.gradle.kts (run and packaged); empty in other launches.
-                single<AppInfo> { object : AppInfo { override val version: String = System.getProperty("meshsync.version").orEmpty() } }
+                single<AppInfo> { object : AppInfo { override val version: String = appVersion } }
                 single { SyncthingEndpoint(config.baseUrl, config.apiKey) }
                 single { DesktopSyncthingCore(DesktopPaths.syncthingBinary(os), config, get(AppScope), messages = messages, os = os) } binds
                     arrayOf(SyncthingCore::class)
@@ -121,6 +131,9 @@ fun main(args: Array<String>) {
         val appIcon: Painter = remember { if (os == HostOs.MacOs) MenuBarIcon() else loadAppIcon() }
         val windowState = rememberWindowState(size = DpSize(1100.dp, 780.dp))
         var autostartOn by remember { mutableStateOf(autostart.isEnabled()) }
+        // Newer published version for this OS, and whether its notice is showing (closed until the next launch).
+        var availableUpdate by remember { mutableStateOf<String?>(null) }
+        var updateNoticeOpen by remember { mutableStateOf(false) }
 
         fun quit() {
             scope.launch(Dispatchers.IO) {
@@ -131,6 +144,17 @@ fun main(args: Array<String>) {
         }
 
         quitFromSystem = ::quit
+
+        LaunchedEffect(Unit) {
+            while (true) {
+                val latest = withContext(Dispatchers.IO) { updateChecker.check() }
+                if (latest != null && latest != availableUpdate) {
+                    availableUpdate = latest
+                    updateNoticeOpen = true
+                }
+                delay(UPDATE_CHECK_INTERVAL)
+            }
+        }
 
         LaunchedEffect(showRequests.value) {
             if (showRequests.value > 0) windowVisible = true
@@ -152,6 +176,12 @@ fun main(args: Array<String>) {
                 onAction = { windowVisible = true },
                 menu = {
                     Item(stringResource(Res.string.tray_open), onClick = { windowVisible = true })
+                    availableUpdate?.let { latest ->
+                        Item(stringResource(Res.string.tray_update_available, latest), onClick = {
+                            windowVisible = true
+                            updateNoticeOpen = true
+                        })
+                    }
                     Item(
                         stringResource(if (status.canPause) Res.string.tray_pause else Res.string.tray_resume),
                         onClick = { if (status.canPause) core.stop() else core.start() },
@@ -180,11 +210,29 @@ fun main(args: Array<String>) {
                 icon = remember(status) { StatusIcon(status) },
                 state = windowState,
             ) {
-                App(platformActions, themeMode.isDark(isSystemInDarkTheme()))
+                val darkTheme = themeMode.isDark(isSystemInDarkTheme())
+                App(platformActions, darkTheme)
+                val latest = availableUpdate
+                if (updateNoticeOpen && latest != null) {
+                    SyncthingTheme(darkTheme) {
+                        UpdateAvailableDialog(
+                            latest,
+                            appVersion,
+                            onDownload = {
+                                platformActions.openUrl(HttpVersionSource.DOWNLOAD_PAGE_URL)
+                                updateNoticeOpen = false
+                            },
+                            onDismiss = { updateNoticeOpen = false },
+                        )
+                    }
+                }
             }
         }
     }
 }
+
+/** How often a running app looks for a newer version (it also looks once at startup). */
+private val UPDATE_CHECK_INTERVAL = 12.hours
 
 /**
  * macOS: clicking the Dock icon brings the hidden window back, and ⌘Q / Dock › Quit go through [onQuit], which

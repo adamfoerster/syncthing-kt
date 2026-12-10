@@ -213,6 +213,16 @@ OS-specific code stays in `desktopApp` only.
 The installer is per-user (no administrator) and **unsigned**, so SmartScreen warns. The `upgradeUuid` in
 `desktopApp/build.gradle.kts` must never change: it is how Windows recognises a newer version as an upgrade.
 
+### Update notice (Windows and macOS)
+
+At launch and then every 12 hours, the desktop app reads
+[`meshsync-version.txt`](https://reinoeterno.online/90._assets/reinoeterno.online/meshsync-version.txt), a file with one
+`platform=version` line per platform (`android`, `windows`, `macos`). If the current OS's line is newer than
+`app.version`, the **MeshSync X.Y.Z is available** notice appears (its **Download** button opens the
+[downloads page](https://reinoeterno.online/90._assets/reinoeterno.online/meshsync_-_downloads/) in the browser) and the tray/menu bar menu gains
+**Update available**. When you publish a new installer, update that platform's line in the file. The logic lives in
+`desktopApp/.../update/UpdateChecker.kt`; a network failure or an invalid file shows nothing.
+
 ## macOS
 
 The same `desktopApp` runs on macOS (Apple Silicon only): the `syncthing` core is a child process, the icon lives in the menu bar (monochrome macOS template icon drawn as vectors by `MenuBarIcon`, with solid vertices)

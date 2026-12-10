@@ -14,4 +14,10 @@
     <string name="tray_status_missing">MeshSync: το Syncthing δεν βρέθηκε</string>
     <string name="core_exit">Το Syncthing τερματίστηκε (κωδικός %1$s).</string>
     <string name="core_start_timeout">Το Syncthing δεν απάντησε εγκαίρως.</string>
+    <string name="update_available_title">Το MeshSync %1$s είναι διαθέσιμο</string>
+    <string name="update_available_installed">Εγκατεστημένη έκδοση: %1$s</string>
+    <string name="update_available_body">Ανοίξτε τη σελίδα λήψεων, κατεβάστε το νέο πρόγραμμα εγκατάστασης και εκτελέστε το. Οι φάκελοι, οι συσκευές και οι ρυθμίσεις σας διατηρούνται.</string>
+    <string name="update_available_dismiss">Αργότερα</string>
+    <string name="update_available_download">Λήψη</string>
+    <string name="tray_update_available">Διαθέσιμη ενημέρωση: MeshSync %1$s</string>
 </resources>

@@ -218,6 +218,16 @@ um ícone na bandeja (o ícone do app; o estado aparece na dica). Dados e config
 O instalador é por usuário (sem administrador) e **não é assinado**, então o SmartScreen avisa. O `upgradeUuid` em
 `desktopApp/build.gradle.kts` nunca deve mudar: é ele que faz o Windows tratar uma versão nova como atualização.
 
+### Aviso de atualização (Windows e macOS)
+
+Ao abrir e depois a cada 12 horas, o app desktop lê
+[`meshsync-version.txt`](https://reinoeterno.online/90._assets/reinoeterno.online/meshsync-version.txt), um arquivo com uma
+linha `plataforma=versão` por plataforma (`android`, `windows`, `macos`). Se a versão da linha do sistema atual for maior
+que `app.version`, aparece o aviso **MeshSync X.Y.Z está disponível**, cujo botão **Baixar** abre a
+[página de downloads](https://reinoeterno.online/90._assets/reinoeterno.online/meshsync_-_downloads/) no navegador, e o menu da bandeja/barra de menus ganha
+**Atualização disponível**. Ao publicar um instalador novo, atualize a linha da plataforma nesse arquivo. A lógica fica em
+`desktopApp/.../update/UpdateChecker.kt`; falha de rede ou arquivo inválido não mostra nada.
+
 ## macOS
 
 O mesmo `desktopApp` roda no macOS (só Apple Silicon): o núcleo `syncthing` é processo filho, o ícone fica na barra de menus (monocromático, ícone template do macOS desenhado em vetor por `MenuBarIcon`, com vértices sólidos)

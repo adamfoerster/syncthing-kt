@@ -27,6 +27,8 @@ dependencies {
     implementation(projects.core.domain)
     implementation(projects.core.data)
     implementation(projects.core.presentation)
+    // NgTheme and NgButton for the update notice.
+    implementation(projects.core.designSystem)
     implementation(libs.kotlinx.coroutines.core)
     // Dispatchers.Main for ViewModels on the desktop.
     implementation(libs.kotlinx.coroutines.swing)

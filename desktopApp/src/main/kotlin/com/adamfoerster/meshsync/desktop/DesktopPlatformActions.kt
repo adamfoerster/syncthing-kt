@@ -31,6 +31,11 @@ class DesktopPlatformActions(private val os: HostOs = HostOs.current()) : Platfo
         runCatching { ProcessBuilder(command).start() }
     }
 
+    /** Opens [url] in the default browser (the update notice's download page). */
+    fun openUrl(url: String) {
+        runCatching { ProcessBuilder(openUrlCommand(url, os)).start() }
+    }
+
     override fun requestStorageAccess() = Unit
 
     override fun hasStorageAccess(): Boolean = true
@@ -38,6 +43,16 @@ class DesktopPlatformActions(private val os: HostOs = HostOs.current()) : Platfo
     override val defaultFolderRoot: String = System.getProperty("user.home")
 
     companion object {
+        /**
+         * Hands [url] to the OS: `open` on macOS, `rundll32 url.dll,FileProtocolHandler` on Windows (no console window,
+         * and unlike `cmd /c start` it does not reinterpret `&` in the URL), `xdg-open` elsewhere.
+         */
+        fun openUrlCommand(url: String, os: HostOs): List<String> = when (os) {
+            HostOs.MacOs -> listOf("open", url)
+            HostOs.Windows -> listOf("rundll32", "url.dll,FileProtocolHandler", url)
+            HostOs.Other -> listOf("xdg-open", url)
+        }
+
         /**
          * Selects one file in the file manager, or opens the parent folder for several; null for none.
          * Windows: `explorer.exe /select,<file>`; macOS: `open -R <file>` / `open <folder>`.
